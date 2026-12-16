@@ -1,0 +1,124 @@
+---
+import { PlatformSelector } from '@/components/react/PlatformSelector';
+import { withBase } from '@/lib/paths';
+
+const links = [
+  { label: 'Explore', href: withBase('/#explore') },
+  { label: 'Categories', href: withBase('/categories/') },
+  { label: 'About', href: withBase('/about/') },
+];
+---
+
+<header class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
+  <div class="mx-auto w-full max-w-6xl px-4">
+    <div class="flex h-14 items-center gap-2 sm:gap-3">
+      <a
+        href={withBase('/')}
+        class="flex shrink-0 items-center gap-2 rounded-md font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <img src={withBase('/favicon.svg')} alt="" width="28" height="28" class="size-7 rounded-md" />
+        <span>RoleKit</span>
+      </a>
+
+      <nav aria-label="Primary" class="ml-2 hidden items-center gap-1 md:flex">
+        {
+          links.map((link) => (
+            <a
+              href={link.href}
+              class="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {link.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="ml-auto flex min-w-0 items-center gap-2">
+        <PlatformSelector client:load />
+        <button
+          type="button"
+          data-theme-toggle
+          role="switch"
+          aria-checked="true"
+          aria-label="Dark theme"
+          title="Switch to light theme"
+          class="inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-input bg-background text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <svg
+            class="hidden size-4 dark:block"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg
+            class="size-4 dark:hidden"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span class="sr-only">Toggle dark theme</span>
+        </button>
+      </div>
+    </div>
+
+    <nav aria-label="Mobile primary" class="flex items-center gap-1 overflow-x-auto border-t py-2 md:hidden">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            class="shrink-0 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<script>
+  import { THEME_STORAGE_KEY, nextTheme, type Theme } from '@/lib/theme';
+
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]'));
+
+  function updateThemeButtons() {
+    const isDark = document.documentElement.classList.contains('dark');
+    for (const button of buttons) {
+      button.setAttribute('aria-checked', String(isDark));
+      button.setAttribute('aria-label', isDark ? 'Dark theme' : 'Light theme');
+      button.setAttribute('title', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+  }
+
+  function setTheme(theme: Theme) {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Theme still applies for this page view when storage is unavailable.
+    }
+    updateThemeButtons();
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const current: Theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+      setTheme(nextTheme(current));
+    });
+  }
+
+  updateThemeButtons();
+</script>

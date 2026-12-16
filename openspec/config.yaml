@@ -1,0 +1,37 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  RoleKit is a static-only MVP: do not introduce accounts, authentication, databases,
+  backend APIs, AI generation, community submissions, ratings/reviews, cloud sync,
+  subscriptions, or advanced personalization.
+
+  Never claim that copying or using a prompt automatically changes a platform's
+  system prompt or settings. Keep installation guidance honest: leave platform
+  instruction methods as pending/unknown until verified against official
+  documentation, and show a "not documented yet" notice for unverified entries.
+
+  Write all artifacts in English. Prefer minimal client-side JavaScript: only
+  genuinely interactive surfaces should be React islands. All hand-written internal
+  links and assets must be base-path aware so the site works under both a root
+  domain and a GitHub Pages subpath. Prompt behaviours are universal by default;
+  add a platform-specific variation only when genuinely necessary.
+
+rules:
+  proposal:
+    - State what is out of scope, especially the MVP exclusions.
+  design:
+    - Explain how base-path correctness and minimal client-side JavaScript are preserved.
+    - Call out any user-facing wording risks around automatic system-prompt changes.
+  tasks:
+    - Include a concrete verification step for each task.
+
+operations:
+  apply:
+    guidance:
+      - Run the project checks, tests, validation, and builds for both root and a
+        subpath base path before finishing.
+      - Audit user-facing copy for prohibited claims about automatic system-prompt changes.
+  archive:
+    guidance:
+      - Summarize the archive outcome and the updated specs.

@@ -1,0 +1,40 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withBase } from '@/lib/paths';
+---
+
+<BaseLayout
+  title="Page not found"
+  description="The page you were looking for could not be found on RoleKit."
+  path="/404/"
+  noindex
+>
+  <div class="mx-auto flex w-full max-w-2xl flex-col items-start px-4 py-16 sm:py-24">
+    <p class="text-sm font-medium text-primary">404</p>
+    <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">We couldn't find that page</h1>
+    <p class="mt-3 text-base leading-relaxed text-muted-foreground">
+      The address may have changed, or the page never existed. You can head back to the library and keep exploring.
+      Copying prompts still works as usual — RoleKit never changes an AI app's system prompt or settings for you.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href={withBase('/')}
+        class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        Go to the homepage
+      </a>
+      <a
+        href={withBase('/#explore')}
+        class="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-5 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        Search behaviours
+      </a>
+      <a
+        href={withBase('/categories/')}
+        class="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-5 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        Browse categories
+      </a>
+    </div>
+  </div>
+</BaseLayout>

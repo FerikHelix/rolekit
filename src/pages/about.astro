@@ -1,0 +1,87 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_TAGLINE } from '@/lib/seo';
+import { withBase } from '@/lib/paths';
+---
+
+<BaseLayout
+  title="About"
+  description="RoleKit is a curated library of ready-made AI behaviours. Learn how to browse, copy, and install prompts manually in your chosen AI chat app."
+  path="/about/"
+>
+  <div class="mx-auto w-full max-w-3xl px-4 py-10 sm:py-14">
+    <header class="space-y-3">
+      <p class="text-sm font-medium text-primary">About RoleKit</p>
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Ready-made AI behaviours, without the prompt jargon</h1>
+      <p class="text-lg leading-relaxed text-muted-foreground">{SITE_TAGLINE}</p>
+    </header>
+
+    <div class="mt-10 space-y-10 text-sm leading-relaxed sm:text-base">
+      <section class="space-y-3" aria-labelledby="what-is-rolekit">
+        <h2 id="what-is-rolekit" class="text-xl font-semibold tracking-tight">What RoleKit is</h2>
+        <p>
+          RoleKit is a curated library of ready-made AI behaviours. Each behaviour is a complete, readable prompt
+          paired with plain-language notes about what the AI will do, its key capabilities, and when to use it.
+          You should not need to understand prompt engineering to get a chatbot to behave in a useful, specific way.
+        </p>
+        <p>
+          The library is organised by everyday categories such as Trading &amp; Finance, Gaming, Music &amp; Audio,
+          Programming &amp; Development, and Research &amp; Analysis. Search and category filters help you find a
+          behaviour quickly, and every behaviour has its own stable page you can bookmark or share.
+        </p>
+      </section>
+
+      <section class="space-y-3" aria-labelledby="how-it-works">
+        <h2 id="how-it-works" class="text-xl font-semibold tracking-tight">How copying and installing works</h2>
+        <p>
+          RoleKit is a library, not an automatic configuration tool. You stay in control of where a prompt goes:
+        </p>
+        <ol class="list-decimal space-y-2 pl-5">
+          <li>Open a behaviour and preview the universal prompt text.</li>
+          <li>Use the copy button to copy that exact prompt to your clipboard.</li>
+          <li>Open the AI chat app you use. Optionally choose it in RoleKit to see that platform's guidance and status.</li>
+          <li>
+            Paste or configure the prompt manually where the app accepts instructions — for example in a custom
+            instructions area, a project, a custom assistant, or at the start of a conversation. Follow the app's
+            official documentation for the exact steps.
+          </li>
+        </ol>
+        <p class="rounded-md border bg-muted/40 p-4 text-sm">
+          Copying a prompt does not change a chatbot's system prompt or settings automatically. Platform-specific
+          steps that have not been verified against official documentation are clearly marked as not documented yet.
+        </p>
+      </section>
+
+      <section class="space-y-3" aria-labelledby="what-it-does-not-do">
+        <h2 id="what-it-does-not-do" class="text-xl font-semibold tracking-tight">What RoleKit does not do</h2>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>No accounts, sign-in, cloud sync, subscriptions, or personal profiles.</li>
+          <li>No backend APIs, databases, or server-side user state.</li>
+          <li>No automatic changes to any chatbot's system prompt, settings, or account.</li>
+          <li>No AI prompt generation, community submissions, ratings, or reviews.</li>
+          <li>No analytics or tracking of which behaviours you open; featured, popular, and recently added sections come from editorial content metadata.</li>
+        </ul>
+        <p>
+          Your selected platform and light/dark theme preference are stored only in this browser so the site can
+          remember them between visits. Browsing, search, categories, previews, and copying all work without choosing
+          a platform.
+        </p>
+      </section>
+
+      <div class="flex flex-wrap gap-3 border-t pt-8">
+        <a
+          href={withBase('/#explore')}
+          class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          Explore behaviours
+        </a>
+        <a
+          href={withBase('/categories/')}
+          class="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-5 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          Browse categories
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

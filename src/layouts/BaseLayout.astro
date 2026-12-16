@@ -1,0 +1,101 @@
+---
+import '@/styles/global.css';
+import Footer from '@/components/astro/Footer.astro';
+import Header from '@/components/astro/Header.astro';
+import { withBase } from '@/lib/paths';
+import { buildSeo } from '@/lib/seo';
+
+interface Props {
+  title?: string;
+  description?: string;
+  path?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+}
+
+const { title, description, path = '/', type = 'website', noindex = false } = Astro.props;
+const seo = buildSeo({ title, description, path, type, noindex });
+const faviconHref = withBase('/favicon.svg');
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={seo.canonical} />}
+    <meta property="og:site_name" content={seo.siteName} />
+    <meta property="og:type" content={seo.type} />
+    <meta property="og:title" content={seo.ogTitle} />
+    <meta property="og:description" content={seo.ogDescription} />
+    {!noindex && <meta property="og:url" content={seo.canonical} />}
+    <meta name="twitter:card" content={seo.twitterCard} />
+    <meta name="twitter:title" content={seo.ogTitle} />
+    <meta name="twitter:description" content={seo.ogDescription} />
+    <link rel="icon" type="image/svg+xml" href={faviconHref} />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('rolekit:theme');
+          var dark = saved ? saved === 'dark' : true;
+          document.documentElement.classList.toggle('dark', dark);
+        } catch (error) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen bg-background text-foreground">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:ring-2 focus:ring-ring"
+    >
+      Skip to main content
+    </a>
+    <div class="flex min-h-screen flex-col">
+      <Header />
+      <main id="main-content" class="flex-1">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+
+    <script>
+      import { getSelectedPlatform, subscribePlatform } from '@/lib/platform-store';
+      import { resolveCompatibility } from '@/lib/compatibility';
+
+      const badgeBase =
+        'inline-flex w-fit items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors';
+      const badgeClasses = {
+        compatible: `${badgeBase} border-transparent bg-emerald-500/15 text-emerald-700 dark:text-emerald-300`,
+        'not-compatible': `${badgeBase} border-transparent bg-amber-500/15 text-amber-800 dark:text-amber-200`,
+        'non-catalog': `${badgeBase} border-transparent bg-muted text-muted-foreground`,
+      } as const;
+
+      function updateStaticCompatibilityBadges() {
+        const selection = getSelectedPlatform();
+        const badges = document.querySelectorAll<HTMLElement>('[data-compat-badge]');
+        for (const badge of badges) {
+          const universal = badge.dataset.universal === 'true';
+          const supportedPlatformIds = (badge.dataset.platformIds ?? '').split(',').filter(Boolean);
+          const info = resolveCompatibility({ universal, supportedPlatformIds }, selection);
+          if (info.state === 'no-selection') {
+            badge.className = 'hidden';
+            badge.textContent = '';
+            badge.removeAttribute('data-compat-state');
+            continue;
+          }
+          badge.className = badgeClasses[info.state];
+          badge.textContent = info.label;
+          badge.dataset.compatState = info.state;
+        }
+      }
+
+      updateStaticCompatibilityBadges();
+      subscribePlatform(updateStaticCompatibilityBadges);
+    </script>
+  </body>
+</html>

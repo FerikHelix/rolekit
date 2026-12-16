@@ -1,0 +1,34 @@
+---
+import { SITE_TAGLINE } from '@/lib/seo';
+import { withBase } from '@/lib/paths';
+
+const links = [
+  { label: 'Explore', href: withBase('/#explore') },
+  { label: 'Categories', href: withBase('/categories/') },
+  { label: 'About', href: withBase('/about/') },
+];
+---
+
+<footer class="border-t">
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <p class="font-semibold tracking-tight">RoleKit</p>
+      <p class="mt-1 max-w-md text-sm text-muted-foreground">{SITE_TAGLINE}</p>
+    </div>
+    <nav aria-label="Footer" class="flex flex-wrap gap-4 text-sm">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            class="rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+  <div class="mx-auto w-full max-w-6xl px-4 pb-8 text-xs leading-relaxed text-muted-foreground">
+    RoleKit is a static library of ready-made behaviours. Copying a prompt does not change a chatbot's system prompt or settings — you paste or configure instructions manually in the app you use.
+  </div>
+</footer>
