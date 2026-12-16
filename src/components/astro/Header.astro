@@ -1,12 +1,21 @@
 ---
 import { PlatformSelector } from '@/components/react/PlatformSelector';
-import { withBase } from '@/lib/paths';
+import { getActiveNavSection, withBase, type NavSection } from '@/lib/paths';
 
-const links = [
-  { label: 'Explore', href: withBase('/#explore') },
-  { label: 'Categories', href: withBase('/categories/') },
-  { label: 'About', href: withBase('/about/') },
+const links: Array<{ key: NavSection; label: string; href: string }> = [
+  { key: 'explore', label: 'Explore', href: withBase('/#explore') },
+  { key: 'categories', label: 'Categories', href: withBase('/categories/') },
+  { key: 'about', label: 'About', href: withBase('/about/') },
 ];
+
+const activeSection = getActiveNavSection(Astro.url.pathname);
+const linkClass = (key: NavSection) =>
+  [
+    'rounded-md px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+    activeSection === key
+      ? 'bg-accent font-medium text-accent-foreground'
+      : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+  ].join(' ');
 ---
 
 <header class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
@@ -25,7 +34,8 @@ const links = [
           links.map((link) => (
             <a
               href={link.href}
-              class="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              aria-current={activeSection === link.key ? 'page' : undefined}
+              class={linkClass(link.key)}
             >
               {link.label}
             </a>
@@ -79,7 +89,8 @@ const links = [
         links.map((link) => (
           <a
             href={link.href}
-            class="shrink-0 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            aria-current={activeSection === link.key ? 'page' : undefined}
+            class:list={[linkClass(link.key), 'shrink-0']}
           >
             {link.label}
           </a>

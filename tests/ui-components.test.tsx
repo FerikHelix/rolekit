@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BehaviourCard } from '@/components/react/BehaviourCard';
+import { CategoryCard } from '@/components/react/CategoryCard';
+import { requestOpenPlatformSelector } from '@/lib/platform-store';
 import { CopyButton } from '@/components/react/CopyButton';
 import { InstallationGuide } from '@/components/react/InstallationGuide';
 import { PlatformSelector } from '@/components/react/PlatformSelector';
@@ -109,6 +111,94 @@ describe('BehaviourCard', () => {
     expect(screen.queryByText('For:')).not.toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Tags' })).not.toBeInTheDocument();
     expect(screen.queryByText(/Compatible with/)).not.toBeInTheDocument();
+  });
+
+  it('renders every required field, compatibility hook, and link in the compact variant', () => {
+    const { container } = render(
+      <BehaviourCard
+        variant="compact"
+        behaviour={fullBehaviour()}
+        selectedPlatform={{ kind: 'platform', platformId: 'cursor' }}
+      />,
+    );
+    const link = screen.getByRole('link');
+    expect(link).toHaveAttribute('href', '/behaviours/editor-pair/');
+    expect(link).toHaveAttribute('data-behaviour-slug', 'editor-pair');
+    expect(link).toHaveAttribute('data-card-variant', 'compact');
+    expect(screen.getByText('Editor Pair')).toBeInTheDocument();
+    expect(screen.getByText('A focused coding partner for editor workflows.')).toBeInTheDocument();
+    expect(screen.getByText('Programming & Development')).toBeInTheDocument();
+    expect(screen.getByText('Featured')).toBeInTheDocument();
+    expect(screen.getByText('#editor')).toBeInTheDocument();
+    expect(screen.getByText('+1')).toBeInTheDocument();
+    expect(screen.getByText('Cursor')).toBeInTheDocument();
+    expect(screen.getByText('Intermediate')).toBeInTheDocument();
+    expect(screen.getByText('Developers')).toBeInTheDocument();
+    expect(screen.getByText('Compatible with Cursor')).toBeInTheDocument();
+    expect(container.querySelector('[data-compat-state="compatible"]')).not.toBeNull();
+  });
+
+  it('preserves static compatibility hooks in the compact variant and omits optional fields when absent', () => {
+    const { container } = render(
+      <BehaviourCard
+        variant="compact"
+        behaviour={fullBehaviour({
+          slug: 'universal-compact',
+          title: 'Universal Compact',
+          description: 'Works anywhere.',
+          tags: [],
+          universal: true,
+          supportedPlatformIds: [],
+          supportedPlatformNames: [],
+          difficulty: null,
+          audience: null,
+          featured: false,
+          href: '/behaviours/universal-compact/',
+        })}
+      />,
+    );
+    expect(screen.getByText('Works with any AI')).toBeInTheDocument();
+    expect(screen.queryByText('Featured')).not.toBeInTheDocument();
+    expect(screen.queryByText('Level:')).not.toBeInTheDocument();
+    expect(screen.queryByText('For:')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Tags' })).not.toBeInTheDocument();
+    const badge = container.querySelector('[data-compat-badge]');
+    expect(badge).not.toBeNull();
+    expect(badge).toHaveAttribute('data-universal', 'true');
+    expect(badge).toHaveAttribute('data-platform-ids', '');
+    expect(screen.getByRole('link')).toHaveAttribute('data-card-variant', 'compact');
+  });
+});
+
+describe('CategoryCard', () => {
+  const category = {
+    slug: 'trading',
+    name: 'Trading & Finance',
+    description: 'Market analysis, risk framing, and trading discipline.',
+    icon: 'trending-up' as const,
+  };
+
+  it('renders category name, description, count, and base-aware link in both variants', () => {
+    for (const variant of ['default', 'compact'] as const) {
+      const { container } = render(<CategoryCard category={category} count={1} variant={variant} />);
+      const link = screen.getByRole('link');
+      expect(link).toHaveAttribute('href', '/categories/trading/');
+      expect(link).toHaveAttribute('data-category-slug', 'trading');
+      expect(link).toHaveAttribute('data-category-variant', variant);
+      expect(screen.getByText('Trading & Finance')).toBeInTheDocument();
+      expect(screen.getByText('Market analysis, risk framing, and trading discipline.')).toBeInTheDocument();
+      expect(screen.getByText('1 behaviour')).toBeInTheDocument();
+      expect(container.querySelector('[data-category-slug="trading"]')).not.toBeNull();
+      cleanup();
+    }
+  });
+
+  it('uses plural counts when provided and omits the count line when absent', () => {
+    render(<CategoryCard category={category} count={2} variant="compact" />);
+    expect(screen.getByText('2 behaviours')).toBeInTheDocument();
+    cleanup();
+    render(<CategoryCard category={category} variant="compact" />);
+    expect(screen.queryByText(/behaviour/)).not.toBeInTheDocument();
   });
 });
 
@@ -302,6 +392,54 @@ describe('PlatformSelector', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(trigger()).toHaveTextContent('Other AI');
     expect(getSelectedPlatformForTest()).toEqual({ kind: 'other' });
+  });
+});
+
+describe('PlatformSelector panel variant', () => {
+  it('shows selection indicator and supports search, select, change, clear, and open-event behavior', async () => {
+    const user = userEvent.setup();
+    render(<PlatformSelector variant="panel" />);
+    const trigger = () => screen.getByRole('button', { name: /Choose your AI platform/ });
+    const indicator = () => document.querySelector('[data-selected-platform]');
+
+    expect(indicator()).toHaveAttribute('data-selected-platform', 'none');
+    expect(indicator()).toHaveTextContent('Choose your AI');
+    expect(trigger()).toHaveTextContent('Choose your AI');
+
+    await user.click(trigger());
+    let dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByRole('searchbox', { name: 'Search platforms' }), 'cursor');
+    expect(within(dialog).getByRole('button', { name: /Cursor/ })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Cursor/ }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(indicator()).toHaveAttribute('data-selected-platform', 'cursor');
+    expect(indicator()).toHaveTextContent('Cursor');
+    expect(trigger()).toHaveTextContent('Change AI');
+    expect(localStorage.getItem('rolekit:platform')).toBe('{"kind":"platform","platformId":"cursor"}');
+
+    await user.click(trigger());
+    dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByRole('searchbox', { name: 'Search platforms' }), 'anthropic');
+    await user.click(within(dialog).getByRole('button', { name: /Claude/ }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(indicator()).toHaveAttribute('data-selected-platform', 'claude');
+    expect(indicator()).toHaveTextContent('Claude');
+
+    await user.click(trigger());
+    dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Clear selection' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(indicator()).toHaveAttribute('data-selected-platform', 'none');
+    expect(indicator()).toHaveTextContent('Choose your AI');
+    expect(localStorage.getItem('rolekit:platform')).toBeNull();
+
+    await act(async () => {
+      requestOpenPlatformSelector();
+    });
+    dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByRole('searchbox', { name: 'Search platforms' }), 'zzzz-nothing');
+    expect(within(dialog).getByRole('status')).toHaveTextContent('No catalog platforms match');
+    expect(within(dialog).getByRole('button', { name: /Other AI/ })).toBeInTheDocument();
   });
 });
 

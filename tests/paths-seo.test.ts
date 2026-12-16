@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluteUrl, normalizeBasePath, withBase } from '@/lib/paths';
+import { absoluteUrl, getActiveNavSection, normalizeBasePath, stripBasePath, withBase } from '@/lib/paths';
 import { buildPageTitle, buildSeo, DEFAULT_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from '@/lib/seo';
 
 describe('base-aware paths', () => {
@@ -37,6 +37,34 @@ describe('base-aware paths', () => {
       'https://example.github.io/rolekit/behaviours/test/',
     );
     expect(absoluteUrl('/about/', 'https://rolekit.example.com/', '/')).toBe('https://rolekit.example.com/about/');
+  });
+});
+
+describe('active navigation detection', () => {
+  it('strips root and subpath bases from pathnames', () => {
+    expect(stripBasePath('/', '/')).toBe('/');
+    expect(stripBasePath('/categories/programming/', '/')).toBe('/categories/programming/');
+    expect(stripBasePath('/rolekit/', '/rolekit/')).toBe('/');
+    expect(stripBasePath('/rolekit', '/rolekit/')).toBe('/');
+    expect(stripBasePath('/rolekit/categories/', '/rolekit/')).toBe('/categories/');
+    expect(stripBasePath('/rolekit/about/', '/rolekit/')).toBe('/about/');
+  });
+
+  it('detects Explore, Categories, and About sections for root paths', () => {
+    expect(getActiveNavSection('/', '/')).toBe('explore');
+    expect(getActiveNavSection('/index.html', '/')).toBe('explore');
+    expect(getActiveNavSection('/categories/', '/')).toBe('categories');
+    expect(getActiveNavSection('/categories/programming/', '/')).toBe('categories');
+    expect(getActiveNavSection('/about/', '/')).toBe('about');
+    expect(getActiveNavSection('/behaviours/programming-mentor/', '/')).toBeNull();
+  });
+
+  it('detects Explore, Categories, and About sections under a subpath base', () => {
+    expect(getActiveNavSection('/rolekit/', '/rolekit/')).toBe('explore');
+    expect(getActiveNavSection('/rolekit/categories/', '/rolekit/')).toBe('categories');
+    expect(getActiveNavSection('/rolekit/categories/programming/', '/rolekit/')).toBe('categories');
+    expect(getActiveNavSection('/rolekit/about/', '/rolekit/')).toBe('about');
+    expect(getActiveNavSection('/rolekit/behaviours/programming-mentor/', '/rolekit/')).toBeNull();
   });
 });
 

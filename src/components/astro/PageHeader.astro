@@ -1,0 +1,33 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  size?: 'default' | 'compact';
+  class?: string;
+}
+
+const { eyebrow, title, description, size = 'default', class: className = '' } = Astro.props;
+const titleClass = size === 'compact' ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl';
+---
+
+<header class:list={['space-y-3', className]}>
+  <slot name="before" />
+  {
+    eyebrow && (
+      <p class="text-sm font-medium text-primary">
+        {eyebrow}
+      </p>
+    )
+  }
+  <slot name="meta" />
+  <h1 class:list={['font-semibold tracking-tight text-balance', titleClass]}>{title}</h1>
+  {
+    description && (
+      <p class="max-w-2xl text-base leading-relaxed text-muted-foreground">
+        {description}
+      </p>
+    )
+  }
+  <slot />
+</header>

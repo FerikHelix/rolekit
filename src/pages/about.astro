@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageContainer from '@/components/astro/PageContainer.astro';
+import PageHeader from '@/components/astro/PageHeader.astro';
 import { SITE_TAGLINE } from '@/lib/seo';
 import { withBase } from '@/lib/paths';
 ---
@@ -9,30 +11,30 @@ import { withBase } from '@/lib/paths';
   description="RoleKit is a curated library of ready-made AI behaviours. Learn how to browse, copy, and install prompts manually in your chosen AI chat app."
   path="/about/"
 >
-  <div class="mx-auto w-full max-w-3xl px-4 py-10 sm:py-14">
-    <header class="space-y-3">
-      <p class="text-sm font-medium text-primary">About RoleKit</p>
-      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Ready-made AI behaviours, without the prompt jargon</h1>
-      <p class="text-lg leading-relaxed text-muted-foreground">{SITE_TAGLINE}</p>
-    </header>
+  <PageContainer size="narrow">
+    <PageHeader
+      eyebrow="About RoleKit"
+      title="Ready-made AI behaviours, without the prompt jargon"
+      description={SITE_TAGLINE}
+    />
 
-    <div class="mt-10 space-y-10 text-sm leading-relaxed sm:text-base">
-      <section class="space-y-3" aria-labelledby="what-is-rolekit">
-        <h2 id="what-is-rolekit" class="text-xl font-semibold tracking-tight">What RoleKit is</h2>
+    <div class="mt-8 space-y-5 text-sm leading-relaxed sm:text-base">
+      <section class="space-y-3 rounded-lg border bg-card p-5 sm:p-6" aria-labelledby="what-is-rolekit">
+        <h2 id="what-is-rolekit" class="text-lg font-semibold tracking-tight sm:text-xl">What RoleKit is</h2>
         <p>
           RoleKit is a curated library of ready-made AI behaviours. Each behaviour is a complete, readable prompt
           paired with plain-language notes about what the AI will do, its key capabilities, and when to use it.
           You should not need to understand prompt engineering to get a chatbot to behave in a useful, specific way.
         </p>
-        <p>
+        <p class="text-muted-foreground">
           The library is organised by everyday categories such as Trading &amp; Finance, Gaming, Music &amp; Audio,
           Programming &amp; Development, and Research &amp; Analysis. Search and category filters help you find a
           behaviour quickly, and every behaviour has its own stable page you can bookmark or share.
         </p>
       </section>
 
-      <section class="space-y-3" aria-labelledby="how-it-works">
-        <h2 id="how-it-works" class="text-xl font-semibold tracking-tight">How copying and installing works</h2>
+      <section class="space-y-3 rounded-lg border bg-card p-5 sm:p-6" aria-labelledby="how-it-works">
+        <h2 id="how-it-works" class="text-lg font-semibold tracking-tight sm:text-xl">How copying and installing works</h2>
         <p>
           RoleKit is a library, not an automatic configuration tool. You stay in control of where a prompt goes:
         </p>
@@ -52,8 +54,8 @@ import { withBase } from '@/lib/paths';
         </p>
       </section>
 
-      <section class="space-y-3" aria-labelledby="what-it-does-not-do">
-        <h2 id="what-it-does-not-do" class="text-xl font-semibold tracking-tight">What RoleKit does not do</h2>
+      <section class="space-y-3 rounded-lg border bg-card p-5 sm:p-6" aria-labelledby="what-it-does-not-do">
+        <h2 id="what-it-does-not-do" class="text-lg font-semibold tracking-tight sm:text-xl">What RoleKit does not do</h2>
         <ul class="list-disc space-y-2 pl-5">
           <li>No accounts, sign-in, cloud sync, subscriptions, or personal profiles.</li>
           <li>No backend APIs, databases, or server-side user state.</li>
@@ -61,14 +63,14 @@ import { withBase } from '@/lib/paths';
           <li>No AI prompt generation, community submissions, ratings, or reviews.</li>
           <li>No analytics or tracking of which behaviours you open; featured, popular, and recently added sections come from editorial content metadata.</li>
         </ul>
-        <p>
+        <p class="text-muted-foreground">
           Your selected platform and light/dark theme preference are stored only in this browser so the site can
           remember them between visits. Browsing, search, categories, previews, and copying all work without choosing
           a platform.
         </p>
       </section>
 
-      <div class="flex flex-wrap gap-3 border-t pt-8">
+      <div class="flex flex-wrap gap-3 border-t pt-6">
         <a
           href={withBase('/#explore')}
           class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -83,5 +85,5 @@ import { withBase } from '@/lib/paths';
         </a>
       </div>
     </div>
-  </div>
+  </PageContainer>
 </BaseLayout>

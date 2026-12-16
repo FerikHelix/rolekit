@@ -30,9 +30,10 @@ export function PromptPanel({ universalPrompt, variations }: PromptPanelProps) {
         This is the exact text the copy button copies. It switches to a platform-specific version only when the AI you selected has one for this behaviour.
       </p>
 
-      <div className="overflow-hidden rounded-lg border bg-card">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/40 px-3 py-2">
-          <div className="min-w-0 text-xs">
+      <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b bg-muted/40 px-4 py-3">
+          <div className="min-w-0 space-y-0.5 text-xs">
+            <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Active prompt</p>
             <p className="font-medium text-foreground">
               {isVariation ? active.label : 'Universal prompt'}
               {isVariation && variationPlatformName ? ` · ${variationPlatformName}` : ''}
@@ -51,7 +52,7 @@ export function PromptPanel({ universalPrompt, variations }: PromptPanelProps) {
           aria-label="Prompt text"
           data-prompt-preview
           data-prompt-kind={active.kind}
-          className="max-h-[30rem] overflow-auto p-4 font-sans text-sm leading-relaxed break-words whitespace-pre-wrap select-text focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
+          className="max-h-[30rem] overflow-auto bg-background/40 p-4 font-sans text-sm leading-relaxed break-words whitespace-pre-wrap select-text focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
         >
           {active.text}
         </pre>

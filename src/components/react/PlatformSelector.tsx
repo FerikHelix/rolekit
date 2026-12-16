@@ -79,14 +79,14 @@ export function PlatformSelector({ variant = 'compact', listenForOpen = true }: 
 
   const trigger =
     variant === 'panel' ? (
-      <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card/80 p-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Your AI</p>
+          <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Your AI</p>
           <p className="mt-1 truncate text-sm font-semibold" data-selected-platform={selection?.kind === 'platform' ? selection.platformId : selection?.kind ?? 'none'}>
             {currentLabel}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {selection ? 'Saved in this browser. You can change or clear it at any time.' : 'Optional. Pick your AI for tailored guidance, or keep browsing.'}
+            {selection ? 'Saved in this browser.' : 'Optional — choose for tailored guidance.'}
           </p>
         </div>
         <DialogTrigger asChild>

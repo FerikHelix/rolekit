@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageContainer from '@/components/astro/PageContainer.astro';
+import PageHeader from '@/components/astro/PageHeader.astro';
 import { CategoryIcon } from '@/components/react/CategoryIcon';
 import { BehaviourCard } from '@/components/react/BehaviourCard';
 import { CATEGORIES } from '@/data/categories';
@@ -24,22 +26,24 @@ const index = toBehaviourIndex(behaviours);
   description={`${category.name} AI behaviours on RoleKit. ${category.description}`}
   path={`/categories/${category.slug}/`}
 >
-  <div class="mx-auto w-full max-w-6xl px-4 py-10">
-    <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
-      <a href={withBase('/categories/')} class="rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-        Categories
-      </a>
-      <span class="mx-1.5" aria-hidden="true">/</span>
-      <span class="text-foreground" aria-current="page">{category.name}</span>
-    </nav>
+  <PageContainer class="space-y-8">
+    <div class="space-y-4">
+      <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
+        <a href={withBase('/categories/')} class="rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          Categories
+        </a>
+        <span class="mx-1.5" aria-hidden="true">/</span>
+        <span class="text-foreground" aria-current="page">{category.name}</span>
+      </nav>
 
-    <header class="mt-5 flex items-start gap-4">
-      <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border bg-muted/60 text-primary">
-        <CategoryIcon icon={category.icon} className="size-5" />
-      </span>
-      <div class="min-w-0 space-y-1">
-        <h1 class="text-3xl font-semibold tracking-tight">{category.name}</h1>
-        <p class="text-muted-foreground">{category.description}</p>
+      <PageHeader
+        eyebrow="Category"
+        title={category.name}
+        description={category.description}
+      >
+        <div slot="meta" class="inline-flex size-10 items-center justify-center rounded-lg border bg-muted/60 text-primary">
+          <CategoryIcon icon={category.icon} className="size-5" />
+        </div>
         <p class="text-sm text-muted-foreground">
           {index.length} {index.length === 1 ? 'behaviour' : 'behaviours'} in this category.
           <a
@@ -49,21 +53,21 @@ const index = toBehaviourIndex(behaviours);
             Search all behaviours
           </a>
         </p>
-      </div>
-    </header>
+      </PageHeader>
+    </div>
 
     {
       index.length > 0 ? (
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-category-listing={category.slug}>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-category-listing={category.slug}>
           {index.map((behaviour) => (
             <BehaviourCard behaviour={behaviour} />
           ))}
         </div>
       ) : (
-        <p class="mt-8 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+        <p class="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
           No behaviours in this category yet. Check back soon or explore another category.
         </p>
       )
     }
-  </div>
+  </PageContainer>
 </BaseLayout>

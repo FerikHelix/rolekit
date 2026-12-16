@@ -1,9 +1,13 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageContainer from '@/components/astro/PageContainer.astro';
+import PageHeader from '@/components/astro/PageHeader.astro';
+import SectionHeader from '@/components/astro/SectionHeader.astro';
 import { BehaviourCard } from '@/components/react/BehaviourCard';
 import { CategoryCard } from '@/components/react/CategoryCard';
 import { Explorer } from '@/components/react/Explorer';
 import { PlatformSelector } from '@/components/react/PlatformSelector';
+import { PLATFORMS } from '@/data/platforms';
 import { getBehaviourIndex, getCategoriesWithCounts } from '@/lib/content-loader';
 import { withBase } from '@/lib/paths';
 import { SITE_TAGLINE } from '@/lib/seo';
@@ -22,109 +26,123 @@ const recentlyAdded = [...index]
   description="Find the AI you want. Pick the behaviour you need. Make it yours. Browse and copy ready-made AI behaviours with honest platform-aware installation guidance."
   path="/"
 >
-  <div class="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
-    <header class="max-w-3xl space-y-2">
-      <p class="text-sm font-medium text-primary">RoleKit</p>
-      <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">{SITE_TAGLINE}</h1>
-      <p class="text-sm leading-relaxed text-muted-foreground sm:text-base">
-        Browse a curated library of ready-made AI behaviours. Preview and copy the prompt, then install it manually in your chosen AI chat app.
-      </p>
-    </header>
+  <PageContainer class="space-y-8">
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-end">
+      <PageHeader
+        eyebrow="RoleKit"
+        title={SITE_TAGLINE}
+        description="Browse a curated library of ready-made AI behaviours. Preview and copy the prompt, then install it manually in your chosen AI chat app."
+        size="compact"
+      >
+        <dl class="flex flex-wrap gap-x-5 gap-y-1 pt-1 text-sm text-muted-foreground" aria-label="Library summary">
+          <div class="flex gap-1.5">
+            <dt class="font-medium text-foreground">{index.length}</dt>
+            <dd>behaviours</dd>
+          </div>
+          <div class="flex gap-1.5">
+            <dt class="font-medium text-foreground">{categories.length}</dt>
+            <dd>categories</dd>
+          </div>
+          <div class="flex gap-1.5">
+            <dt class="font-medium text-foreground">{PLATFORMS.length}</dt>
+            <dd>platforms</dd>
+          </div>
+        </dl>
+      </PageHeader>
 
-    <div class="mt-6">
-      <PlatformSelector client:load variant="panel" listenForOpen={false} />
+      <div class="w-full lg:max-w-sm lg:justify-self-end">
+        <PlatformSelector client:load variant="panel" listenForOpen={false} />
+      </div>
     </div>
 
-    <section id="explore" aria-labelledby="explore-heading" class="mt-10 scroll-mt-24 space-y-4">
-      <div class="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 id="explore-heading" class="text-xl font-semibold tracking-tight">Explore behaviours</h2>
-          <p class="text-sm text-muted-foreground">Search by what you want the AI to do, or filter by category.</p>
-        </div>
-        <a
-          href={withBase('/categories/')}
-          class="rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          Browse all categories
-        </a>
-      </div>
+    <section id="explore" aria-labelledby="explore-heading" class="scroll-mt-24 space-y-4">
+      <SectionHeader
+        headingId="explore-heading"
+        eyebrow="Primary discovery"
+        title="Explore behaviours"
+        description="Search by what you want the AI to do, or filter by category."
+        href={withBase('/categories/')}
+        linkLabel="Browse all categories"
+      />
       <Explorer behaviours={index} client:load />
     </section>
 
-    {
-      featured.length > 0 && (
-        <section aria-labelledby="featured-heading" class="mt-12 space-y-4">
-          <div class="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2 id="featured-heading" class="text-xl font-semibold tracking-tight">Featured behaviours</h2>
-              <p class="text-sm text-muted-foreground">Editorially chosen starting points from across the library.</p>
-            </div>
-          </div>
-          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-featured-section>
-            {featured.map((behaviour) => (
-              <BehaviourCard behaviour={behaviour} />
-            ))}
-          </div>
-        </section>
-      )
-    }
-
-    <section aria-labelledby="categories-heading" class="mt-12 space-y-4">
-      <div class="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 id="categories-heading" class="text-xl font-semibold tracking-tight">Browse by category</h2>
-          <p class="text-sm text-muted-foreground">Twelve clear categories covering work, creativity, learning, and everyday life.</p>
-        </div>
-        <a
-          href={withBase('/categories/')}
-          class="rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          View category index
-        </a>
-      </div>
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-categories-section>
-        {categories.map((category) => (
-          <CategoryCard category={category} count={category.count} />
-        ))}
-      </div>
-    </section>
-
-    {
-      popular.length > 0 && (
-        <section aria-labelledby="popular-heading" class="mt-12 space-y-4">
-          <div>
-            <h2 id="popular-heading" class="text-xl font-semibold tracking-tight">Popular behaviours</h2>
-            <p class="text-sm text-muted-foreground">Editorial favourites marked by the RoleKit maintainers — not tracked by analytics.</p>
-          </div>
-          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-popular-section>
-            {popular.map((behaviour) => (
-              <BehaviourCard behaviour={behaviour} />
-            ))}
-          </div>
-        </section>
-      )
-    }
-
-    <section aria-labelledby="recent-heading" class="mt-12 space-y-4">
-      <div class="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 id="recent-heading" class="text-xl font-semibold tracking-tight">Recently added</h2>
-          <p class="text-sm text-muted-foreground">Newest entries ordered by their declared added date.</p>
-        </div>
-      </div>
+    <div class="space-y-8 border-t pt-8">
       {
-        recentlyAdded.length > 0 ? (
-          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-recent-section>
-            {recentlyAdded.map((behaviour) => (
-              <BehaviourCard behaviour={behaviour} />
-            ))}
-          </div>
-        ) : (
-          <p class="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-            No behaviours have been added yet. Check back soon.
-          </p>
+        featured.length > 0 && (
+          <section aria-labelledby="featured-heading" class="space-y-4">
+            <SectionHeader
+              headingId="featured-heading"
+              eyebrow="Curated"
+              title="Featured behaviours"
+              description="Editorially chosen starting points from across the library."
+            />
+            <div class="grid gap-3 md:grid-cols-2" data-featured-section>
+              {featured.map((behaviour) => (
+                <BehaviourCard behaviour={behaviour} variant="compact" />
+              ))}
+            </div>
+          </section>
         )
       }
-    </section>
-  </div>
+
+      <section aria-labelledby="categories-heading" class="space-y-4">
+        <SectionHeader
+          headingId="categories-heading"
+          eyebrow="Directory"
+          title="Browse by category"
+          description="Twelve clear categories covering work, creativity, learning, and everyday life."
+          href={withBase('/categories/')}
+          linkLabel="View category index"
+        />
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-categories-section>
+          {categories.map((category) => (
+            <CategoryCard category={category} count={category.count} variant="compact" />
+          ))}
+        </div>
+      </section>
+
+      <div class:list={['grid gap-8', popular.length > 0 && 'lg:grid-cols-2']}>
+        {
+          popular.length > 0 && (
+            <section aria-labelledby="popular-heading" class="space-y-4">
+              <SectionHeader
+                headingId="popular-heading"
+                eyebrow="Editorial"
+                title="Popular behaviours"
+                description="Maintainer favourites — not tracked by analytics."
+              />
+              <div class="space-y-3" data-popular-section>
+                {popular.map((behaviour) => (
+                  <BehaviourCard behaviour={behaviour} variant="compact" />
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        <section aria-labelledby="recent-heading" class="space-y-4">
+          <SectionHeader
+            headingId="recent-heading"
+            eyebrow="Fresh"
+            title="Recently added"
+            description="Newest entries ordered by their declared added date."
+          />
+          {
+            recentlyAdded.length > 0 ? (
+              <div class="space-y-3" data-recent-section>
+                {recentlyAdded.map((behaviour) => (
+                  <BehaviourCard behaviour={behaviour} variant="compact" />
+                ))}
+              </div>
+            ) : (
+              <p class="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+                No behaviours have been added yet. Check back soon.
+              </p>
+            )
+          }
+        </section>
+      </div>
+    </div>
+  </PageContainer>
 </BaseLayout>
